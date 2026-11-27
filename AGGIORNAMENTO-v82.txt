@@ -1,0 +1,13 @@
+VERSIONE 82 — MESSAGGIO POST BOOTCAMP
+Include tutte le modifiche v81 e relativa regola Firebase (vedere istruzioni v81).
+Nella scheda Bootcamp: nuovo pulsante Post Bootcamp · invia Recap WhatsApp.
+Registra Post Bootcamp inviato al click, salva e apre il messaggio WhatsApp.
+Invio effettivo manuale. Anteprima testo espandibile sotto i pulsanti.
+Nome, operatore, contributo, scadenza e link Recap sono dinamici.
+Il link conserva la data Bootcamp e il referente Stefano/Fabio.
+Prima pubblicare la Promo Recap tramite la configurazione Bootcamp.
+Nuovo filtro Post Bootcamp · Recap inviato: considera soltanto l'ultima azione.
+Compare anche nella timeline e nel riepilogo tramite l'ultima azione esistente.
+Per correggere un errore usare Annulla ultima azione già presente nella timeline.
+Caricare il contenuto ZIP nella radice GitHub conservando bootcamp-recap/.
+https://consulentidiviaggio.github.io/CRM-RECLUTAMENTO/?v=82

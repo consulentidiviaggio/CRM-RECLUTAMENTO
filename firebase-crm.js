@@ -942,11 +942,15 @@ Ci vediamo a bordo! 🚢`;
       giorno_bootcamp:new Intl.DateTimeFormat('it-IT',{weekday:'long',timeZone:'Europe/Rome'}).format(date).toUpperCase(),
       ora_bootcamp:config.time,
       link_zoom:config.zoomUrl,
+      contributo:new Intl.NumberFormat('it-IT',{maximumFractionDigits:2}).format(config.promoAmount ?? 249),
+      scadenza_promo:new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}).format(new Date(config.expiresAt || window.BOOTCAMP_PROMO.deadline(config.date,config.time,config.promoDeadlineOverride))),
+      link_recap:$('#bootcampRecapLink').href,
       fascia_chiamata:$('#callMessageVariant').value === 'morning' ? 'mattina tra le 11:00 e le 13:00' : 'pomeriggio tra le 15:00 e le 17:00'
     };
   }
   function composeBootcampMessage(template, variables, messageKey = "") {
     let text = template.replace(/\{\{(\w+)\}\}/g, (_,key) => variables[key] || '');
+    if(messageKey === 'postbootcamp') return text;
     // Dati richiesti in ogni messaggio; aggiungi solo quelli non già presenti nel copy.
     if (messageKey !== 'sameday' && !template.includes('{{data_bootcamp}}')) text += '\n\nBootcamp: ' + variables.data_bootcamp;
     if (!template.includes('{{ora_bootcamp}}')) text += '\nOre ' + variables.ora_bootcamp;
@@ -964,11 +968,19 @@ Ci vediamo a bordo! 🚢`;
     $('#bootcampConfigDate').value = id;
     $('#bootcampConfigTime').value = '21:00';
     $('#bootcampConfigZoom').value = '';
+    $('#bootcampPromoAmount').value = '249';
+    $('#bootcampPromoDeadline').value = '';
+    $('#bootcampPromoStatus').textContent = '';
+    const recapUrl = new URL('bootcamp-recap/', location.href);
+    recapUrl.searchParams.set('bootcamp', id);
+    recapUrl.searchParams.set('ref', norm(profile.operatorCode) === 'FB' ? 'fabio' : 'stefano');
+    $('#bootcampRecapLink').href = recapUrl.href;
     $('#bootcampConfigStatus').textContent = 'Caricamento configurazione…';
     $('#bootcampMessageButtons').innerHTML = '';
     const editable = norm(profile.operatorCode) === 'ST' || profile.role === 'admin';
     $('#bootcampConfigTime').disabled = !editable;
     $('#bootcampConfigZoom').disabled = !editable;
+    ['bootcampPromoAmount','bootcampPromoDeadline','saveBootcampPromo'].forEach(id => $('#'+id).disabled = !editable);
     $('#saveBootcampConfig').classList.toggle('hidden', !editable);
     if (!id) { $('#bootcampConfigStatus').textContent = 'Data Bootcamp mancante nel contatto.'; return; }
     try {
@@ -978,6 +990,8 @@ Ci vediamo a bordo! 🚢`;
       if (activeBootcampConfig) {
         $('#bootcampConfigTime').value = activeBootcampConfig.time || '21:00';
         $('#bootcampConfigZoom').value = activeBootcampConfig.zoomUrl || '';
+        $('#bootcampPromoAmount').value = activeBootcampConfig.promoAmount ?? 249;
+        $('#bootcampPromoDeadline').value = activeBootcampConfig.promoDeadlineOverride || '';
       }
       renderBootcampMessages();
     } catch(error) { if(current?.id === contact.id) $('#bootcampConfigStatus').textContent = 'Configurazione non caricata: ' + error.message; }
@@ -985,10 +999,14 @@ Ci vediamo a bordo! 🚢`;
   function renderBootcampMessages() {
     const ready = activeBootcampConfig?.zoomUrl && activeBootcampConfig?.time;
     $('#bootcampConfigStatus').textContent = ready ? 'Configurazione condivisa con Stefano e Fabio. Orario italiano.' : 'Inserisci ora e link Zoom, poi salva la configurazione.';
-    $('#bootcampMessageButtons').innerHTML = bootcampMessages.map(m => `<button type="button" class="first-message" data-bootcamp-message="${m.key}" ${ready ? '' : 'disabled'}>${esc(m.label)}</button>`).join('');
+    $('#bootcampMessageButtons').innerHTML = bootcampMessages.map(m => `<button type="button" class="first-message" data-bootcamp-message="${m.key}" ${(m.key === 'postbootcamp' ? activeBootcampConfig?.expiresAt : ready) ? '' : 'disabled'}>${esc(m.label)}</button>`).join('');
     $('[data-bootcamp-message="call"]').title = 'Scegli la variante mattina, pomeriggio, weekend o venerdì · direttamente al Bootcamp';
     $$('[data-bootcamp-message]').forEach(b => b.onclick = () => sendBootcampMessage(b));
     refreshBootcampMessageStates();
+    const post=bootcampMessages.find(m=>m.key==='postbootcamp');
+    $('#postBootcampPreview').value=activeBootcampConfig?.expiresAt
+      ? composeBootcampMessage(post.text,messageVariables(current,activeBootcampConfig),'postbootcamp')
+      : 'Salva e pubblica la Promo Recap nella configurazione Bootcamp per preparare il messaggio.';
   }
   function refreshBootcampMessageStates() {
     $$('[data-bootcamp-message]').forEach(button => {
@@ -996,6 +1014,32 @@ Ci vediamo a bordo! 🚢`;
       button.classList.toggle('message-recorded', savedEvents.has(message?.event));
       button.setAttribute('aria-label', message?.label + (savedEvents.has(message?.event) ? ' · già registrato' : ''));
     });
+  }
+  function promoConfig(id,time) {
+    const raw=$('#bootcampPromoAmount').value;
+    const promoAmount=Number(raw), promoDeadlineOverride=$('#bootcampPromoDeadline').value;
+    if(raw === '' || !Number.isFinite(promoAmount) || promoAmount<0) throw Error('Inserisci un contributo valido');
+    const expiresAt=window.BOOTCAMP_PROMO.deadline(id,time,promoDeadlineOverride);
+    if(!Number.isFinite(expiresAt)) throw Error('Controlla la scadenza');
+    return {promoAmount,promoDeadlineOverride,expiresAt:new Date(expiresAt).toISOString()};
+  }
+  async function persistBootcampPromo(id,config,promo) {
+    const batch=db.batch();
+    batch.set(db.collection('bootcamps').doc(id),config,{merge:true});
+    batch.set(db.collection('publicBootcampRecaps').doc(id),{date:id,time:config.time,amount:promo.promoAmount,expiresAt:promo.expiresAt});
+    await batch.commit();
+  }
+  async function saveBootcampPromo() {
+    const contact=current, id=bootcampId(contact), time=$('#bootcampConfigTime').value;
+    const button=$('#saveBootcampPromo');button.disabled=true;
+    try {
+      const promo=promoConfig(id,time);
+      const config={date:id,time,...promo,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:profile.name};
+      await persistBootcampPromo(id,config,promo);
+      if(current?.id===contact.id) {activeBootcampConfig={...activeBootcampConfig,...config};$('#bootcampPromoStatus').textContent='Promo Recap pubblicata ✓';renderBootcampMessages();}
+      toast('Promo Recap salvata ✓');
+    } catch(error) {toast('Promo non salvata: '+error.message,true);}
+    finally {button.disabled=false;}
   }
   async function saveBootcampConfig(event) {
     event.preventDefault();
@@ -1010,8 +1054,9 @@ Ci vediamo a bordo! 🚢`;
       return toast('Controlla data, ora e link Zoom', true);
     const button = $('#saveBootcampConfig'); button.disabled = true;
     try {
-      const config = {date:id,time,zoomUrl,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:profile.name};
-      await db.collection('bootcamps').doc(id).set(config,{merge:true});
+      const promo = promoConfig(id,time);
+      const config = {date:id,time,zoomUrl,...promo,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:profile.name};
+      await persistBootcampPromo(id,config,promo);
       if(current?.id === contact.id) { activeBootcampConfig = config; renderBootcampMessages(); }
       toast('Configurazione Bootcamp salvata per entrambi gli operatori ✓');
     } catch(error) { toast(error.message,true); }
@@ -1022,7 +1067,7 @@ Ci vediamo a bordo! 🚢`;
     const contact = current;
     const message = bootcampMessages.find(m => m.key === button.dataset.bootcampMessage);
     if(!message || !phone(contact.phone)) return toast('Cellulare non disponibile',true);
-    if (!activeBootcampConfig?.zoomUrl) return toast('Salva prima la configurazione Bootcamp',true);
+    if (message.key === 'postbootcamp' ? !activeBootcampConfig?.expiresAt : !activeBootcampConfig?.zoomUrl) return toast('Salva prima la configurazione Bootcamp e pubblica la Promo Recap',true);
     const callVariant = $('#callMessageVariant').value;
     const template = message.key === 'call'
       ? (callVariant === 'friday-bootcamp' ? window.CRM_FRIDAY_BOOTCAMP_MESSAGE
@@ -1698,6 +1743,7 @@ ${operatorName} | iconsulentidiviaggio.it`;
     $("#firstMessage").onclick = saveAndOpenWhatsApp;
     $("#copyContactLink").onclick = copyContactLink;
     $("#bootcampConfigForm").onsubmit = saveBootcampConfig;
+    $("#saveBootcampPromo").onclick = saveBootcampPromo;
     $("#next").onclick = openNextStep;
     $("#cancelStep").onclick = () => $("#nextDialog").close();
     const noteField = $("#stepNote").closest(".field");

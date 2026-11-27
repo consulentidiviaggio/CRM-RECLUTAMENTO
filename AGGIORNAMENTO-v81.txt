@@ -1,0 +1,21 @@
+VERSIONE 81 — BOOTCAMP RECAP NEL CRM
+1. Estrarre lo ZIP e caricare i file nella radice GitHub CRM-RECLUTAMENTO,
+   mantenendo la cartella bootcamp-recap e tutte le sue sottocartelle.
+2. Aggiungere FIRESTORE-RECAP-v81.txt alle regole attuali e pubblicarle.
+   Non sostituire le altre regole. Usa isAdmin e canImportBootcamp già esistenti.
+3. Aprire una scheda Bootcamp > Configurazione Bootcamp · Zoom e Promo Recap.
+4. Impostare contributo (inizialmente 249€). Scadenza vuota = 48 ore esatte
+   dopo data e ora del Bootcamp nel fuso Europe/Rome.
+   Per una scadenza diversa compilare il campo data/ora italiano.
+5. Premere Salva e pubblica Promo Recap, anche senza modificare Zoom.
+6. Aprire il link Bootcamp Recap sotto la configurazione e copiarlo per condividerlo.
+   Include bootcamp e ref=stefano o ref=fabio in base al profilo corrente.
+   Per ottenere l'altro referente cambiare ref=stefano in ref=fabio.
+La pagina pubblica usa YouTube e non legge contatti o timeline.
+Alla scadenza mostra Promo Bootcamp terminata e nasconde ATTIVATI ORA.
+Contributo e scadenza aggiornati sono letti alla riapertura della pagina.
+ATTIVATI ORA apre il link esterno concordato: il prezzo del checkout
+NON è modificato dal CRM. Verificare che coincida con la promo.
+Ogni link mantiene il suo Bootcamp. Salvare la promo una volta per ogni Bootcamp.
+Nessun dato esistente cancellato. Nessuna migrazione.
+https://consulentidiviaggio.github.io/CRM-RECLUTAMENTO/?v=81

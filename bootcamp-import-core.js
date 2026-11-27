@@ -17,7 +17,7 @@ function assign(r){const op=norm(r.operator);if(op){if(['ST','STEFANO'].includes
  if(['ABRUZZO','MOLISE','CAMPANIA','PUGLIA','BASILICATA','CALABRIA','SICILIA','SARDEGNA'].includes(region))return {code:'FB',reason:'Regione'};
  const regions=['EMILIA-ROMAGNA','TOSCANA','FRIULI-VENEZIA GIULIA','MARCHE','TRENTINO-ALTO ADIGE','UMBRIA','LIGURIA',"VALLE D'AOSTA"];
  if(!regions.includes(region))return {error:'Regione mancante o non riconosciuta: verificare assegnazione'};
- return {code:['M','MASCHIO','MASCHILE','UOMO'].includes(norm(r.gender))?'FB':'ST',reason:'Regione / assegnazione residuale'};
+ return {code:['F','FEMMINA','FEMMINILE','DONNA'].includes(norm(r.gender))?'FB':'ST',reason:'Regione / assegnazione residuale'};
 }
 function match(r,contacts){const hits=contacts.filter(c=>(r.email&&email(c.email)===r.email)||(r.phone&&phone(c.phone)===r.phone)||(r.originalId&&(c.id===r.originalId||c.leadId===r.originalId)));return hits.length>1?{error:'Identificativi associati a più schede esistenti'}:hits[0]?{contact:hits[0]}:{};}
 function plan(rows,contacts,enrollments){const seen=new Map(),result=[];for(const r of rows){let errors=validate(r),m=match(r,contacts),a=m.contact?{code:m.contact.operatorCode,reason:'Operatore esistente conservato'}:assign(r);if(m.error)errors.push(m.error);if(a.error)errors.push(a.error);if(m.contact&&!['ST','FB'].includes(m.contact.operatorCode))errors.push('Operatore esistente non valido');

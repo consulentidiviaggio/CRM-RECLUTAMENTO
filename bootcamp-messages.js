@@ -157,3 +157,10 @@ Rispondimi con *1 o 2* 👍
 
 A presto!
 {{operatore}} | iconsulentidiviaggio.it`;
+
+window.CRM_BOOTCAMP_MESSAGES.push({key:'postbootcamp',label:'Post Bootcamp · invia Recap WhatsApp',event:'Post Bootcamp inviato',text:`Ciao {{nome}}, ecco il *Bootcamp Recap* con strumenti, formazione ed eventi.
+
+La *Promo Bootcamp a {{contributo}}€ scade il {{scadenza_promo}}*: trovi tutto qui 👇
+{{link_recap}}
+
+{{operatore}} | iconsulentidiviaggio.it`});

@@ -1,0 +1,6 @@
+VERSIONE 83 — ASSEGNAZIONE DONNE A FABIO
+Per Emilia-Romagna, Toscana, Friuli-Venezia Giulia, Marche, Trentino-Alto Adige, Umbria, Liguria, Valle d’Aosta: genere F/Femmina/Femminile/Donna a Fabio; altri valori a Stefano come assegnazione residuale.
+Restano prioritarie provenienza, operatore esplicito e proprietario dei contatti già presenti. Nessuna riassegnazione dello storico.
+Include v81 e v82. Regola Firebase Recap inclusa se ancora da pubblicare.
+Caricare i file estratti nella radice GitHub mantenendo bootcamp-recap/.
+https://consulentidiviaggio.github.io/CRM-RECLUTAMENTO/?v=83

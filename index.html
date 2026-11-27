@@ -1193,6 +1193,7 @@
               <option value="message:Link Bootcamp inviato">4 · Link partecipazione</option>
               <option value="message:reminder-evening">5 · Reminder · sera stessa</option>
               <option value="message:Follow-up WhatsApp inviato">Follow-up · non risponde</option>
+              <option value="message:Post Bootcamp inviato">Post Bootcamp · Recap inviato</option>
               <option value="message:Richiesta promo Bootcamp">Richiesta link promo Bootcamp</option>
               <option value="message:Richiesta chiamata post Bootcamp">Richiesta chiamata post Bootcamp</option>
             </optgroup>
@@ -1325,19 +1326,24 @@
           </section>
           <section class="panel hidden" id="bootcampMessaging">
             <h3>Messaggi WhatsApp Bootcamp</h3>
-            <details><summary>Configurazione Bootcamp · Ora e link Zoom</summary>
+            <details><summary>Configurazione Bootcamp · Zoom e Promo Recap</summary>
               <form id="bootcampConfigForm">
                 <label>Data Bootcamp associato<input id="bootcampConfigDate" type="date" readonly /></label>
                 <label>Ora Bootcamp · Italia<input id="bootcampConfigTime" type="time" required value="21:00" /></label>
                 <label>Link Zoom<input id="bootcampConfigZoom" type="url" required placeholder="https://us02web.zoom.us/j/…" /></label>
+                <label>Contributo Promo Bootcamp · €<input id="bootcampPromoAmount" type="number" min="0" step="0.01" value="249" /></label>
+                <label>Scadenza personalizzata · ora italiana<input id="bootcampPromoDeadline" type="datetime-local" /></label>
+                <p>Lascia vuota la scadenza per usare automaticamente 48 ore dopo l’inizio del Bootcamp.</p>
+                <button id="saveBootcampPromo" class="first-message" type="button">Salva e pubblica Promo Recap</button>
                 <button id="saveBootcampConfig" class="first-message" type="submit">Salva configurazione Bootcamp</button>
               </form>
             </details>
+            <p id="bootcampPromoStatus" aria-live="polite"></p><a id="bootcampRecapLink" class="first-message" target="_blank" rel="noopener">Apri Bootcamp Recap · copia questo link per condividerlo</a>
             <p id="bootcampConfigStatus" aria-live="polite"></p>
             <label>Variante per concordare la chiamata
               <select id="callMessageVariant"><option value="morning">Mattina · 11:00–13:00</option><option value="afternoon">Pomeriggio · 15:00–17:00</option><option value="weekend">Weekend · lunedì 15:00–17:00</option><option value="friday-bootcamp">Venerdì · direttamente al Bootcamp</option></select>
             </label>
-            <div id="bootcampMessageButtons"></div>
+            <div id="bootcampMessageButtons"></div><details><summary>Testo messaggio Post Bootcamp</summary><textarea id="postBootcampPreview" readonly rows="9" style="width:100%;padding:12px;font:inherit" aria-label="Messaggio Post Bootcamp con link Recap"></textarea></details>
             <small>Ogni click registra l’evento. L’invio si conferma in WhatsApp. I pulsanti verdi hanno un evento già registrato.</small>
           </section>
           <section class="panel">
@@ -1972,19 +1978,20 @@
     <script src="xlsx-style.bundle.js?v=80"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
-    <script src="bootcamp-messages.js?v=80"></script>
-    <script src="crm-dashboard.js?v=80"></script>
+    <script src="bootcamp-messages.js?v=83"></script>
+    <script src="crm-dashboard.js?v=83"></script>
     <script src="renewals-core.js?v=80"></script>
     <script src="renewals-report.js?v=80"></script>
     <script src="fflate.bundle.js?v=80"></script>
     <script src="renewals-print.js?v=80"></script>
     <script src="renewals-export-format.js?v=80"></script>
     <script src="renewals-crm.js?v=80"></script>
-    <script src="bootcamp-import-core.js?v=80"></script>
+    <script src="bootcamp-import-core.js?v=83"></script>
     <script src="bootcamp-import.js?v=80"></script>
     <script src="ship-payments.js?v=80"></script>
     <script src="daily-todo.js?v=80"></script>
-    <script src="firebase-crm.js?v=80"></script>
+    <script src="bootcamp-promo.js?v=81"></script>
+    <script src="firebase-crm.js?v=83"></script>
   <script src="pwa.js?v=80"></script>
   </body>
 </html>

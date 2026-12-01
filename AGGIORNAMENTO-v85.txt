@@ -1,0 +1,19 @@
+VERSIONE 85 — GOAL COMUNE DICEMBRE 9.000€
+Nelle dashboard Stefano e Fabio: tre fasce 349€, 299€, 249€, conteggi,
+fatturato comune e personale, avanzamento e residuo al goal 9.000€.
+Periodo 1–31 dicembre 2026. Si parte da zero, senza importare lo storico.
+Premere + Nuovo consulente sull'importo corretto e confermare, una sola
+volta per ogni nuova attivazione effettiva. La data è modificabile in dicembre.
+I nuovi lead importati NON sono conteggiati automaticamente.
+I risultati sono condivisi in tempo reale; disponibile Aggiorna contatore.
+Aprire Attivazioni registrate per annullare/ripristinare le proprie registrazioni.
+Conservare il registro: nessuna cancellazione definitiva, né modifiche ai contatti.
+Il contatore non contiene dati anagrafici; condivide solo operatore, importo e data.
+1. Estrarre e caricare tutti i file dello ZIP nella radice GitHub, mantenendo
+   bootcamp-recap/ (include modifica grafica v84).
+2. Aggiungere il blocco FIRESTORE-ATTIVAZIONI-v85.txt alle regole attuali
+   dentro /databases/{database}/documents, prima del match finale, e Pubblicare.
+   Non sostituire le regole esistenti: usa signedIn e profile già definiti.
+3. Aprire https://consulentidiviaggio.github.io/CRM-RECLUTAMENTO/?v=85
+Se manca la regola Firebase, il pannello mostra errore e non consente registrazioni.
+Nessun deploy automatico o scrittura in Firebase eseguiti durante lo sviluppo.

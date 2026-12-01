@@ -1,0 +1,25 @@
+// Aggiungere dentro match /databases/{database}/documents, prima del blocco
+// finale match /{document=**}. Conservare tutte le altre regole.
+match /recruitmentActivations/{activationId} {
+  function recruitmentOperator() {
+    return signedIn() && profile().operatorCode in ['ST','FB'];
+  }
+  allow read: if recruitmentOperator();
+  allow create: if recruitmentOperator()
+    && request.resource.data.keys().hasAll(['period','date','amount','operatorCode','by','cancelled','createdAt'])
+    && request.resource.data.keys().hasOnly(['period','date','amount','operatorCode','by','cancelled','createdAt'])
+    && request.resource.data.operatorCode == profile().operatorCode
+    && request.resource.data.by == request.auth.uid
+    && request.resource.data.period == '2026-12'
+    && request.resource.data.date is string
+    && request.resource.data.date.matches('^2026-12-(0[1-9]|[12][0-9]|3[01])$')
+    && request.resource.data.amount in [349,299,249]
+    && request.resource.data.cancelled == false
+    && request.resource.data.createdAt == request.time;
+  allow update: if recruitmentOperator()
+    && resource.data.by == request.auth.uid
+    && resource.data.operatorCode == profile().operatorCode
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled'])
+    && request.resource.data.cancelled is bool;
+  allow delete: if false;
+}

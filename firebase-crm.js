@@ -799,6 +799,7 @@ Ci vediamo a bordo! 🚢`;
       renderAppointments();
       renderUrgent();
       renderLeads();
+      await window.CRM_RECRUITMENT_GOAL.refresh({db,profile,toast});
       return true;
     } catch (error) {
       toast(error.message, true);
@@ -1756,6 +1757,7 @@ ${operatorName} | iconsulentidiviaggio.it`;
   }
 
   initUI();
+  window.CRM_RECRUITMENT_GOAL.init();
   function scheduleDashboardMidnight() {
     const delay=dashboardRules.nextRomeMidnight()-Date.now()+25;
     setTimeout(() => {

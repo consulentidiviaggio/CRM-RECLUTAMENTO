@@ -14,7 +14,7 @@ function assign(r){const op=norm(r.operator);if(op){if(['ST','STEFANO'].includes
  if(source==='LEADDISNEY'||sheet==='FOGLI QUOTIDIANI PRO_DOTTO1$')signals.push('ST');
  if(new Set(signals).size>1)return {error:'Conflitto fra foglio e provenienza'};if(signals.length)return {code:signals[0],reason:'Provenienza'};
  const region=norm(r.region);if(['LOMBARDIA','LAZIO','VENETO','PIEMONTE'].includes(region))return {code:'ST',reason:'Regione prioritaria'};
- if(['ABRUZZO','MOLISE','CAMPANIA','PUGLIA','BASILICATA','CALABRIA','SICILIA','SARDEGNA'].includes(region))return {code:'FB',reason:'Regione'};
+ if(['ABRUZZO','MOLISE','CAMPANIA','PUGLIA','BASILICATA','CALABRIA','SICILIA','SARDEGNA','TOSCANA','UMBRIA','EMILIA-ROMAGNA'].includes(region))return {code:'FB',reason:'Regione'};
  const regions=['EMILIA-ROMAGNA','TOSCANA','FRIULI-VENEZIA GIULIA','MARCHE','TRENTINO-ALTO ADIGE','UMBRIA','LIGURIA',"VALLE D'AOSTA"];
  if(!regions.includes(region))return {error:'Regione mancante o non riconosciuta: verificare assegnazione'};
  return {code:['F','FEMMINA','FEMMINILE','DONNA'].includes(norm(r.gender))?'FB':'ST',reason:'Regione / assegnazione residuale'};

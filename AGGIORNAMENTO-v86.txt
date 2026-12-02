@@ -1,0 +1,7 @@
+VERSIONE 86 — ASSEGNAZIONE DEFINITIVA FABIO
+Tutti i nuovi contatti di Toscana, Umbria ed Emilia-Romagna a Fabio, anche senza genere.
+Restano prioritarie fonti (Disney a Stefano, Facebook/Crociere a Fabio), operatore esplicito e proprietario dei contatti già presenti.
+Altre regioni invariate. Nessuna riassegnazione dello storico.
+Caricare i file estratti nella radice GitHub conservando bootcamp-recap/.
+Include contatore v85 e layout Recap v84. Nessuna nuova regola Firebase per l'assegnazione; resta necessaria la regola contatore inclusa se ancora non pubblicata.
+https://consulentidiviaggio.github.io/CRM-RECLUTAMENTO/?v=86

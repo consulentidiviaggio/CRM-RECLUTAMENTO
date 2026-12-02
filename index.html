@@ -1152,6 +1152,11 @@
             ><span>Prossimi appuntamenti</span>
           </div>
         </section>
+        <section id="newContactNotice" class="panel" hidden style="margin:20px 0;border-left:5px solid #ff6600" aria-label="Avvisi nuovi contatti">
+          <h3 id="newContactCount" aria-live="polite">Nuovi contatti</h3>
+          <button type="button" class="report-btn" id="markContactsSeen">Daje</button>
+          <p id="newContactStatus" role="status"></p>
+        </section>
         <section class="recruitment-goal panel" aria-labelledby="recruitmentTitle">
           <h3 id="recruitmentTitle">Obiettivo comune · Dicembre 2026</h3>
           <p>Stefano + Fabio · dal 1° al 31 dicembre · goal 9.000€</p>
@@ -2004,7 +2009,8 @@
     <script src="bootcamp-promo.js?v=81"></script>
     <script src="recruitment-goal-core.js?v=85"></script>
     <script src="recruitment-goal.js?v=85"></script>
-    <script src="firebase-crm.js?v=85"></script>
+    <script src="contact-notifications.js?v=87"></script>
+    <script src="firebase-crm.js?v=87"></script>
   <script src="pwa.js?v=80"></script>
   </body>
 </html>

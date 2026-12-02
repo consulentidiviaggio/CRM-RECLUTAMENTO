@@ -1,0 +1,17 @@
+// Aggiungere dentro /databases/{database}/documents prima del match finale.
+// Conservare tutte le altre regole. Usa signedIn() e profile() già presenti.
+match /users/{userId}/notificationState/{stateId} {
+  function ownNotifications() {
+    return signedIn() && request.auth.uid == userId
+      && profile().operatorCode == 'FB' && stateId == 'contacts';
+  }
+  allow read: if ownNotifications();
+  allow create, update: if ownNotifications()
+    && request.resource.data.keys().hasAll(['seenIds','operatorCode','updatedAt'])
+    && request.resource.data.keys().hasOnly(['seenIds','operatorCode','updatedAt'])
+    && request.resource.data.operatorCode == profile().operatorCode
+    && request.resource.data.seenIds is list
+    && request.resource.data.seenIds.size() <= 20000
+    && request.resource.data.updatedAt == request.time;
+  allow delete: if false;
+}

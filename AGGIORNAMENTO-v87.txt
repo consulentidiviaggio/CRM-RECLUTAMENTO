@@ -1,0 +1,11 @@
+VERSIONE 87 — AVVISO SOLO FABIO
+Quando Fabio apre la dashboard o preme Aggiorna, se trova nuovi contatti compare:
+Fabbié, nuovi contatti!
+Daje toglie l'avviso e conserva la conferma tra PC e telefono al prossimo aggiornamento.
+Stefano non riceve avvisi. Nessun elenco nomi e nessun push ad app chiusa.
+Prima apertura di Fabio: i contatti esistenti sono la base già vista; avvisi dai successivi nuovi ID.
+La modifica di un contatto esistente non genera avvisi. Stato contatto e timeline invariati.
+Pubblicare FIRESTORE-NOTIFICHE-v87.txt aggiungendolo alle regole esistenti.
+Caricare i file estratti nella radice GitHub conservando bootcamp-recap/.
+Include aggiornamenti v84-v86 e regola contatore v85 se ancora da pubblicare.
+https://consulentidiviaggio.github.io/CRM-RECLUTAMENTO/?v=87

@@ -1,0 +1,22 @@
+VERSIONE 88 — CONTATTI GIA PRESENTI, NUOVA ISCRIZIONE BOOTCAMP
+Corregge lo stato visualizzato per i contatti iscritti a più edizioni.
+Per il 10 dicembre (e ogni nuova edizione) se non esistono attività per quella data:
+Da lavorare, anche se la scheda ha attività precedenti. Nessuna seconda scheda creata.
+Le attività già fatte per il 10 dicembre restano valide e non sono azzerate.
+Filtro Già presenti · nuova iscrizione e indicazione sulle schede della dashboard.
+Timeline completa conservata; pulsanti, ultima azione, filtri, alert e materiale del
+riepilogo considerano l'edizione selezionata per le schede con più iscrizioni.
+Nessuna cancellazione dello storico né riassegnazione operatore.
+1. Estrarre ZIP e caricare i file nella radice GitHub.
+2. Aprire https://consulentidiviaggio.github.io/CRM-RECLUTAMENTO/?v=88
+3. Premere Aggiorna, scegliere Bootcamp 10 dicembre 2026 e filtro Già presenti · nuova iscrizione
+   oppure Da lavorare.
+Per le iscrizioni già salvate in bootcampEnrollments non occorre importare di nuovo.
+Se il contatto non è stato ancora collegato al 10 dicembre, reimportare il file con
+quella data tramite Importa / aggiorna Bootcamp: anteprima + backup prima di confermare.
+Il confronto usa email/telefono/ID, non il semplice nome. Corrispondenze ambigue
+rimangono da verificare; questo aggiornamento non unisce schede fisiche distinte.
+Le ripetizioni identiche nello stesso file e per la stessa data restano escluse.
+Nessuna nuova regola Firebase. Se le iscrizioni non sono leggibili, compare un avviso:
+verificare le regole bootcampEnrollments esistenti, senza aprire tutti i dati.
+Verifica eseguita sul codice, non sul database reale: nessun accesso autenticato Firebase.

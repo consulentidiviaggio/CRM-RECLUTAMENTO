@@ -752,7 +752,7 @@ Ci vediamo a bordo! 🚢`;
       try {
         const enrollmentSnap = await db.collection('bootcampEnrollments').where('operatorCode','==',code).get();
         enrollments = enrollmentSnap.docs.map(d => d.data());
-      } catch (error) { if (error.code !== 'permission-denied') throw error; }
+      } catch (error) { if (error.code !== 'permission-denied') throw error; toast('Iscrizioni Bootcamp non leggibili: alcuni contatti già presenti potrebbero non comparire. Verifica le regole Firebase.',true); }
       const editions = [...new Set(all.filter(c => norm(c.contactType)!=='DIRETTO').map(c => dayKey(c.bootcampDate)).concat(enrollments.map(e => e.bootcampId)).filter(Boolean))].sort();
       if(!editions.includes(bootcampEditionChoice)) bootcampEditionChoice=editions.at(-1)||'';
       const latest=bootcampEditionChoice;
@@ -760,7 +760,7 @@ Ci vediamo a bordo! 🚢`;
       $('#bootcampEditionSelect').value=latest;
       const registeredIds=new Set(enrollments.filter(e=>e.bootcampId===latest).map(e=>e.contactId));
       leads = all.filter(c => norm(c.contactType) === "DIRETTO" || !latest || dayKey(c.bootcampDate) === latest || registeredIds.has(c.id)).map(c => ({
-        legacyBootcampDate:c.bootcampDate,
+        ...window.CRM_BOOTCAMP_EDITION.metadata(c,enrollments,latest),
         selectedBootcampId:(registeredIds.has(c.id)||norm(c.contactType)!=="DIRETTO")?latest:"",
         ...c,
         ...((registeredIds.has(c.id)||norm(c.contactType)!=='DIRETTO')&&latest?{bootcampDate:new Date(latest+'T12:00:00')}:{}),
@@ -781,6 +781,14 @@ Ci vediamo a bordo! 🚢`;
         if(!leadMessageEvents.has(event.leadId)) leadMessageEvents.set(event.leadId, new Set());
         leadMessageEvents.get(event.leadId).add(dashboardRules.phase(String(event.type || "").trim()));
       });
+      // Lo stato operativo appartiene all'edizione selezionata, senza azzerare lo storico.
+      leads.forEach(contact=>{
+        if(contact.editionScoped){
+          const history=editionEvents(contact,dashboardEvents.filter(e=>e.leadId===contact.id));
+          contact.status=editionStatus(contact,history);
+        }
+      });
+      leads.sort((a,b)=>(statusClass(a.status)==='todo'?0:1)-(statusClass(b.status)==='todo'?0:1));
       const stepSnap = await db.collection("nextSteps").where("operatorCode", "==", code).get();
       const now = Date.now();
       appointments = stepSnap.docs.map(d => ({ id:d.id, ...d.data() }))
@@ -829,7 +837,13 @@ Ci vediamo a bordo! 🚢`;
       card.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLead(card.dataset.appointmentContact); } };
     });
   }
-  function contactHistory(id) { return dashboardRules.ordered(dashboardEvents.filter(e => e.leadId === id)); }
+  function editionStatus(contact,events) {
+    const scoped=editionEvents(contact,events),last=dashboardRules.ordered(scoped).at(-1);
+    if(!last)return 'Da lavorare';
+    return last.newStatus || combinedStatus(scoped.map(e=>e.type),'Da lavorare',{});
+  }
+  function editionEvents(contact,events) { return window.CRM_BOOTCAMP_EDITION.events(contact,events); }
+  function contactHistory(id) { return dashboardRules.ordered(editionEvents(leads.find(c=>c.id===id),dashboardEvents.filter(e => e.leadId === id))); }
   function contactAlerts(contact) { return dashboardRules.urgent(contact,contactHistory(contact.id)); }
   function renderUrgent() {
     const rows = leads.flatMap(contact => contactAlerts(contact).map(alert => ({contact,alert})))
@@ -917,6 +931,7 @@ Ci vediamo a bordo! 🚢`;
       const c = statusClass(l.status);
       const state = filter === "all" || (filter === "todo" && c === "todo") ||
         (filter === "rejected" && c === "rejected") || (filter === "worked" && c !== "todo") ||
+        (filter === "reenrolled" && l.reEnrolled) ||
         (filter.startsWith("message:") && dashboardRules.matchesLatest(contactHistory(l.id), filter.slice(8), l));
       const typeMatches = typeFilter === "all" || l.contactType === typeFilter;
       return state && typeMatches && (!q || String(l.name).toLowerCase().includes(q) || String(l.phone || "").includes(q));
@@ -926,7 +941,7 @@ Ci vediamo a bordo! 🚢`;
     $("#contacts").innerHTML = list.length ? displayedReportRows.map(({contact:l, history}) => {
       const latest = history[history.length-1];
       const alerts = dashboardRules.urgent(l, history);
-      return `<article class="contact contact-summary"><div><div class="eyebrow">${esc(l.contactType === "DIRETTO" ? "DIRETTO" : l.bootcampLabel)}</div><h4>${esc(l.name)}</h4><p>${esc(l.email || '')} · ${esc(l.phone || '')}</p><p>${esc(l.region || '')} · Affiliato: ${esc(l.affiliate || l.affiliato || l.source || '')}</p><span class="status ${statusClass(l.status)}">${esc(l.status || 'Da lavorare')}</span><div class="last-action"><strong>ULTIMA AZIONE</strong><p>${latest ? esc(dashboardRules.phase(latest.type)) : 'Nessuna azione registrata'}</p>${alerts.map(a => `<p class="urgent-label">${esc(a.reason)}</p>`).join('')}<details><summary>Timeline completa (${history.length})</summary>${history.length ? '<ol>'+history.map(e => `<li><time>${esc(formatDate(e.createdAt))}</time> · ${esc(e.type)}${e.note || e.detail ? '<p>'+esc(e.note || e.detail)+'</p>' : ''}</li>`).join('')+'</ol>' : '<p>Nessuna attività registrata.</p>'}</details></div></div><div class="actions"><a class="icon" href="tel:${phone(l.phone)}">☎</a><button class="icon open" data-open="${esc(l.id)}">›</button></div></article>`;
+      return `<article class="contact contact-summary"><div><div class="eyebrow">${esc(l.contactType === "DIRETTO" ? "DIRETTO" : l.bootcampLabel)}</div><h4>${esc(l.name)}</h4>${l.reEnrolled?'<p class="urgent-label">Già presente · nuova iscrizione</p>':''}<p>${esc(l.email || '')} · ${esc(l.phone || '')}</p><p>${esc(l.region || '')} · Affiliato: ${esc(l.affiliate || l.affiliato || l.source || '')}</p><span class="status ${statusClass(l.status)}">${esc(l.status || 'Da lavorare')}</span><div class="last-action"><strong>ULTIMA AZIONE</strong><p>${latest ? esc(dashboardRules.phase(latest.type)) : 'Nessuna azione registrata'}</p>${alerts.map(a => `<p class="urgent-label">${esc(a.reason)}</p>`).join('')}<details><summary>Timeline completa (${history.length})</summary>${history.length ? '<ol>'+history.map(e => `<li><time>${esc(formatDate(e.createdAt))}</time> · ${esc(e.type)}${e.note || e.detail ? '<p>'+esc(e.note || e.detail)+'</p>' : ''}</li>`).join('')+'</ol>' : '<p>Nessuna attività registrata.</p>'}</details></div></div><div class="actions"><a class="icon" href="tel:${phone(l.phone)}">☎</a><button class="icon open" data-open="${esc(l.id)}">›</button></div></article>`;
     }).join('') : '<div class="empty">Nessun contatto trovato.</div>';
     $$('[data-open]').forEach(b => b.onclick = () => openLead(b.dataset.open));
   }
@@ -1225,6 +1240,7 @@ Ci vediamo a bordo! 🚢`;
       const events = eventSnap.docs.map(d => ({ id:d.id, ...d.data() }))
         .filter(event => !event.deleted)
         .sort((a,b) => (jsDate(b.createdAt)?.getTime() || 0) - (jsDate(a.createdAt)?.getTime() || 0));
+      if(current.editionScoped)current.status=editionStatus(current,events);
       timeline(events);
       await loadBootcampMessaging();
     } catch (error) {
@@ -1233,14 +1249,14 @@ Ci vediamo a bordo! 🚢`;
     }
   }
   function timeline(events) {
-    $("#undoLastAction").disabled = messageSaving || !events.some(e=>!e.deleted);
+    $("#undoLastAction").disabled = messageSaving || !editionEvents(current,events).length;
     currentEvents = events;
     if(current) {
       leadMessageEvents.set(current.id, new Set(events.map(e => requestType(e.type))));
       dashboardEvents = dashboardEvents.filter(e => e.leadId !== current.id).concat(events.filter(e => !e.deleted).map(e => ({...e,leadId:current.id})));
     }
     setTimeout(refreshBootcampMessageStates, 0);
-    savedEvents = new Set(events.map(e => requestType(e.type)));
+    savedEvents = new Set(editionEvents(current,events).map(e => requestType(e.type)));
     $$('.event').forEach(b => {
       const saved = savedEvents.has(b.textContent.trim());
       b.classList.toggle("saved", saved);
@@ -1255,7 +1271,7 @@ Ci vediamo a bordo! 🚢`;
   async function undoLastContactAction() {
     if (!current || messageSaving) return;
     const contact = current;
-    const displayed = dashboardRules.ordered(currentEvents).at(-1);
+    const displayed = dashboardRules.ordered(editionEvents(current,currentEvents)).at(-1);
     if (!displayed) return toast("Nessuna azione da annullare.");
     if (!window.confirm('Annullare “' + displayed.type + '”? Il contatto tornerà alla fase precedente. Messaggi WhatsApp e appuntamenti già creati non vengono cancellati.')) return;
     messageSaving = true;
@@ -1264,9 +1280,10 @@ Ci vediamo a bordo! 🚢`;
     try {
       const snap = await db.collection("events").where("operatorCode","==",profile.operatorCode).where("leadId","==",contact.id).get();
       const history = dashboardRules.ordered(snap.docs.map(doc=>({...doc.data(),id:doc.id})));
-      const latest = history.at(-1);
+      const selectedHistory = editionEvents(contact,history);
+      const latest = selectedHistory.at(-1);
       if (latest?.id !== displayed.id) throw Error("La timeline è cambiata: riapri la scheda prima di annullare.");
-      const remaining = history.slice(0,-1);
+      const remaining = history.filter(e=>e.id!==latest.id);
       const contactRef = db.collection("contacts").doc(contact.id);
       const eventRef = db.collection("events").doc(latest.id);
       const status = await db.runTransaction(async transaction => {
@@ -1275,7 +1292,7 @@ Ci vediamo a bordo! 🚢`;
         if (!savedContact.exists || !savedEvent.exists || savedEvent.data().deleted ||
             savedEvent.data().leadId !== contact.id || savedEvent.data().operatorCode !== profile.operatorCode)
           throw Error("Azione non più disponibile. Ricarica la scheda.");
-        const nextStatus = combinedStatus(remaining.map(e=>e.type), "Da lavorare", savedContact.data().answers || {});
+        const nextStatus = combinedStatus(editionEvents(contact,remaining).map(e=>e.type), "Da lavorare", contact.editionScoped?{}:savedContact.data().answers || {});
         transaction.update(eventRef, {
           deleted:true, deletedAt:firebase.firestore.FieldValue.serverTimestamp(),
           deletedBy:profile.name, deletionReason:"Annullamento ultima azione"
@@ -1293,7 +1310,7 @@ Ci vediamo a bordo! 🚢`;
     } catch(error) { toast(error.message,true); }
     finally {
       messageSaving=false;
-      button.disabled=!currentEvents.some(e=>!e.deleted);
+      button.disabled=!editionEvents(current,currentEvents).length;
       refreshBootcampMessageStates();
     }
   }
@@ -1316,9 +1333,9 @@ Ci vediamo a bordo! 🚢`;
     button.disabled = true;
     button.textContent = "Aggiornamento…";
     try {
-      const remainingEvents = currentEvents.filter(event => !removedEvents.includes(requestType(event.type)));
-      const activeTypes = remainingEvents.map(event => event.type).concat(newEvents);
-      const status = combinedStatus(activeTypes, "Da lavorare", answers);
+      const remainingEvents = currentEvents.filter(event => !editionEvents(current,currentEvents).some(e=>e.id===event.id&&removedEvents.includes(requestType(e.type))));
+      const activeTypes = editionEvents(current,remainingEvents).map(event => event.type).concat(newEvents);
+      const status = combinedStatus(activeTypes, "Da lavorare", current.editionScoped?{}:answers);
       const batch = db.batch();
       batch.update(db.collection("contacts").doc(current.id), {
         answers, status, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1326,14 +1343,14 @@ Ci vediamo a bordo! 🚢`;
       const addedEvents = [];
       newEvents.forEach(type => {
         const ref = db.collection("events").doc();
-        addedEvents.push({id:ref.id,type,createdAt:new Date(),operatorName:profile.name});
+        addedEvents.push({id:ref.id,type,bootcampId:bootcampId(current),createdAt:new Date(),operatorName:profile.name});
         batch.set(ref, {
           bootcampId:bootcampId(current), leadId:current.id, operatorCode:profile.operatorCode, operatorName:profile.name,
           type, detail:"", note:"", newStatus:eventStatus(type), origin:"WEBAPP",
           createdAt:firebase.firestore.FieldValue.serverTimestamp()
         });
       });
-      currentEvents.filter(event => removedEvents.includes(requestType(event.type))).forEach(event => {
+      editionEvents(current,currentEvents).filter(event => removedEvents.includes(requestType(event.type))).forEach(event => {
         batch.update(db.collection("events").doc(event.id), {
           deleted:true,
           deletedAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -1503,7 +1520,7 @@ ${operatorName} | iconsulentidiviaggio.it`;
   function getLastRapidEvent() {
     const pending = $$('.event.pending').map(button => button.textContent.trim());
     if (pending.length) return pending[pending.length - 1];
-    const rapid = currentEvents.find(event => eventNames.includes(String(event.type || "").trim()));
+    const rapid = editionEvents(current,currentEvents).find(event => eventNames.includes(String(event.type || "").trim()));
     return rapid ? String(rapid.type || "").trim() : "";
   }
 

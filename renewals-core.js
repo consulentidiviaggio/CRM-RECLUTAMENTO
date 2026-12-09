@@ -21,7 +21,7 @@ const excluded=(row,events)=>['Premium','Advance'].includes(status(row,events));
 function urgent(row,events,now=Date.now()){if(excluded(row,events))return false;const e=active(events);let i=-1;for(let j=e.length-1;j>=0;j--)if(e[j].kind==='message'){i=j;break;}return i>=0&&!e.slice(i+1).some(x=>x.kind==='status')&&now-Date.parse(e[i].at)>=15*86400000;}
 function compare(a,b){return Number(count(b)===0)-Number(count(a)===0)||String(val(a,'Cognome')).trim().localeCompare(String(val(b,'Cognome')).trim(),'it',{sensitivity:'base'})||String(val(a,'Nome')).trim().localeCompare(String(val(b,'Nome')).trim(),'it',{sensitivity:'base'});}
 function formatDate(date){return date?new Intl.DateTimeFormat('it-IT',{dateStyle:'long',timeZone:'Europe/Rome'}).format(new Date(date+'T12:00:00')):'';}
-function message(row){const date=formatDate(day(val(row,'Data scadenza'))).toUpperCase(),cost=amount(row);if(cost===null||!date)return '';const short=date.replace(/\s\d{4}$/,'');return `👨‍🎓🌏 *PREMIUM ACADEMY | RINNOVO POSTAZIONE CONSULENTE*
+function message(row){const date=formatDate(day(val(row,'Data scadenza'))).toUpperCase(),cost=amount(row);if(cost===null||!date)return '';const short=date.replace(/\s\d{4}$/,'');if(root.CRM_MESSAGE_EDITOR)return root.CRM_MESSAGE_EDITOR.render(root.CRM_MESSAGE_EDITOR.get('renewal'),{data_scadenza:date,scadenza_breve:short,contributo:cost,nome:val(row,'Nome'),operatore:'Stefano'});return `👨‍🎓🌏 *PREMIUM ACADEMY | RINNOVO POSTAZIONE CONSULENTE*
 
 Gentile Consulente,
 ti ricordiamo che *l’accordo di collaborazione è in scadenza il ${date}*.

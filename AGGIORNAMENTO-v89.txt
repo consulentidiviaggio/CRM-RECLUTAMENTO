@@ -1,0 +1,20 @@
+VERSIONE 89 — GESTIONE MESSAGGI
+Solo Stefano trova il pulsante Gestione messaggi in basso a destra dopo il login.
+Selezionare un testo, modificarlo, controllare l'anteprima e premere Salva testo.
+Fabio usa gli stessi testi aggiornati, ma non può modificarli.
+Gestisce: 9 messaggi Bootcamp, varianti weekend e venerdì, primo contatto diretto,
+WhatsApp eventi MSC/Costa e rinnovi. Il messaggio libero rimane libero.
+Le variabili automatiche sono elencate nell'editor. Non tradurre i nomi tra {{ }}.
+Zoom resta ammesso solo per Link, Reminder e iscritti giorno prima/stesso.
+Anteprima con dati di esempio o del contatto aperto; non invia messaggi.
+Ripristina originale salva nuovamente il testo iniziale per entrambi gli operatori.
+Gli eventi dei pulsanti, timeline e messaggi già inviati non sono modificati.
+Ogni modifica riguarda gli invii futuri: non modifica il testo già registrato nei rinnovi.
+Se un altro dispositivo ha salvato nel frattempo, il salvataggio viene bloccato:
+conservare la bozza, chiudere e riaprire l'editor per caricare il testo aggiornato.
+1. Caricare i file estratti nella radice GitHub.
+2. Aggiungere FIRESTORE-MESSAGGI-v89.txt alle regole esistenti prima del match finale
+   e Pubblicare, senza cancellare o sostituire le altre regole.
+3. Aprire https://consulentidiviaggio.github.io/CRM-RECLUTAMENTO/?v=89
+Se la regola non è pubblicata, si usano i testi originali e l'editor segnala il problema.
+Nessun database reale modificato durante lo sviluppo.

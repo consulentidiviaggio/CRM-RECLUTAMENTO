@@ -1,0 +1,19 @@
+// Aggiungere dentro /databases/{database}/documents prima del match finale.
+// Conservare tutte le altre regole. Usa signedIn(), profile(), ownCode().
+match /messageTemplates/{templateId} {
+  function validTemplate() {
+    return templateId in ['first','call','material','link','reminder','followup','daybefore','sameday','postbootcamp','call-weekend','call-friday','direct-first','event-costa','event-msc','renewal']
+      && request.resource.data.keys().hasAll(['text','revision','updatedBy','updatedAt'])
+      && request.resource.data.keys().hasOnly(['text','revision','updatedBy','updatedAt'])
+      && request.resource.data.text is string
+      && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 20000
+      && request.resource.data.revision is int
+      && request.resource.data.updatedBy == request.auth.uid
+      && request.resource.data.updatedAt == request.time;
+  }
+  allow read: if signedIn() && profile().operatorCode in ['ST','FB'];
+  allow create: if ownCode('ST') && validTemplate() && request.resource.data.revision == 1;
+  allow update: if ownCode('ST') && validTemplate()
+    && request.resource.data.revision == resource.data.revision + 1;
+  allow delete: if false;
+}

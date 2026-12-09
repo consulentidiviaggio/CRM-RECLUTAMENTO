@@ -118,6 +118,7 @@
     const snap = await db.collection("users").doc(user.uid).get();
     if (!snap.exists) throw Error("Profilo operatore non configurato");
     profile = { uid: user.uid, ...snap.data() };
+    await window.CRM_MESSAGE_EDITOR.load({db,profile,preview:()=>current&&activeBootcampConfig?messageVariables(current,activeBootcampConfig):{}});
     return profile;
   }
   function applyOperator(name) {
@@ -422,6 +423,9 @@
     const timeParts = String(embarkTime || "10:30").split(":").map(Number);
     const totalMinutes = ((timeParts[0] || 0) * 60 + (timeParts[1] || 0) - 30 + 1440) % 1440;
     const appointmentTime = `${String(Math.floor(totalMinutes / 60)).padStart(2,"0")}:${String(totalMinutes % 60).padStart(2,"0")}`;
+    const terminalLink = norm(info.city).includes("VENEZIA") ? "  https://vtp.it/passeggeri/come-raggiungerci/" : "";
+    return window.CRM_MESSAGE_EDITOR.render(window.CRM_MESSAGE_EDITOR.get(company==='Costa'?'event-costa':'event-msc'),{giorno_evento:info.weekday?info.weekday+' ':'',data_evento:info.date,citta:info.city,nave:info.ship,ora_appuntamento:appointmentTime,ora_imbarco:embarkTime,link_terminal:terminalLink});
+    /* Originali conservati in message-editor-defaults.js.
     if (company === "Costa") {
       const terminalLink = norm(info.city).includes("VENEZIA") ? "  https://vtp.it/passeggeri/come-raggiungerci/" : "";
       return `📍 *${info.weekday ? info.weekday + " " : ""}${info.date} – ${info.city}*
@@ -459,7 +463,7 @@ Nel frattempo, ti chiediamo una cosa importante:
 
 Le prossime comunicazioni verranno inviate tramite *lista broadcast WhatsApp*, che funziona *solo se il numero è salvato nei contatti* 📲
 
-Ci vediamo a bordo! 🚢`;
+Ci vediamo a bordo! 🚢`; */
   }
 
   function openEventWhatsApp(button) {
@@ -1378,6 +1382,8 @@ Ci vediamo a bordo! 🚢`;
       ? `Ciao ${contactFirstName}${isFabio ? "" : " 😊"}`
       : (isFabio ? "Ciao" : "Ciao 😊");
     if (current.contactType === "DIRETTO") {
+      return window.CRM_MESSAGE_EDITOR.render(window.CRM_MESSAGE_EDITOR.get('direct-first'),{nome:contactFirstName,saluto:greeting,operatore:operatorName});
+      /* Originale conservato in message-editor-defaults.js.
       return `${greeting} sono ${operatorName} di iconsulentidiviaggio.it.
 
 Ho visto la tua registrazione sul nostro sito sull’attività di Consulente di Viaggio. Sul sito, probabilmente, hai già avuto modo di vedere una prima presentazione dell’attività, i video introduttivi e anche i costi.
@@ -1390,7 +1396,7 @@ Per capire meglio cosa stai cercando, quale di queste situazioni ti rappresenta 
 4) Sono già nel settore e voglio capire come funziona il vostro modello
 
 Rispondimi semplicemente con 1, 2, 3 o 4.
-Grazie`;
+Grazie`; */
     }
     const bootcampDate = jsDate(current.bootcampDate);
     const dateLabel = bootcampDate
@@ -1775,6 +1781,7 @@ ${operatorName} | iconsulentidiviaggio.it`;
   }
 
   initUI();
+  window.CRM_MESSAGE_EDITOR.init();
   window.CRM_RECRUITMENT_GOAL.init();
   window.CRM_CONTACT_NOTIFICATIONS.init();
   function scheduleDashboardMidnight() {
